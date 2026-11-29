@@ -1,0 +1,2804 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>সুপার এস</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;600;700&family=Inter:wght@600;700;800&display=swap');
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      font-family: 'Hind Siliguri', 'Inter', sans-serif;
+      background-color: #3a1d0c;
+      color: #fff7e6;
+    }
+
+    /* উষ্ণ চন্দন কাঠের টেক্সচার ও কোণার ট্রায়াঙ্গল অ্যাকসেন্ট */
+    .sandalwood-app {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: clamp(8px, 1.5vh, 14px) clamp(10px, 2.4vw, 18px) clamp(32px, 4vh, 35px);
+      background:
+        radial-gradient(circle at 50% 20%, rgba(255, 206, 138, 0.24), transparent 60%),
+        repeating-linear-gradient(
+          92deg,
+          rgba(110, 56, 22, 0.22) 0px,
+          rgba(110, 56, 22, 0.22) 3px,
+          rgba(181, 114, 54, 0.14) 3px,
+          rgba(181, 114, 54, 0.14) 9px,
+          rgba(92, 45, 17, 0.25) 9px,
+          rgba(92, 45, 17, 0.25) 14px
+        ),
+        linear-gradient(165deg, #c98849 0%, #a5642e 45%, #7d451b 100%);
+    }
+
+    .corner-tri {
+      position: absolute;
+      width: 0;
+      height: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .corner-tri.tl {
+      top: 0;
+      left: 0;
+      border-top: 38px solid rgba(255, 223, 168, 0.28);
+      border-right: 38px solid transparent;
+    }
+    .corner-tri.tr {
+      top: 0;
+      right: 0;
+      border-top: 38px solid rgba(255, 223, 168, 0.28);
+      border-left: 38px solid transparent;
+    }
+    .corner-tri.bl {
+      bottom: 32px;
+      left: 0;
+      border-bottom: 38px solid rgba(56, 25, 8, 0.45);
+      border-right: 38px solid transparent;
+    }
+    .corner-tri.br {
+      bottom: 32px;
+      right: 0;
+      border-bottom: 38px solid rgba(56, 25, 8, 0.45);
+      border-left: 38px solid transparent;
+    }
+
+    /* টপ হেডার: বাঁয়ে উইন, মাঝে সুপার এস, ডানে ব্যালেন্স */
+    .top-header {
+      position: relative;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .hud-box {
+      background: linear-gradient(180deg, #572a12 0%, #381808 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.55);
+      border-radius: 14px;
+      padding: 6px 10px;
+      box-shadow: 0 4px 12px rgba(24, 10, 3, 0.45), inset 0 1px 0 rgba(255, 232, 185, 0.22);
+      min-width: 0;
+    }
+
+    .win-box {
+      justify-self: start;
+      width: 100%;
+      max-width: 155px;
+      text-align: left;
+    }
+
+    .balance-box {
+      justify-self: end;
+      width: 100%;
+      max-width: 165px;
+      text-align: right;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.2s ease;
+    }
+
+    .balance-box:active {
+      transform: scale(0.96);
+    }
+
+    @keyframes balanceHitPulse {
+      0% {
+        transform: scale(1);
+        box-shadow: 0 4px 12px rgba(24, 10, 3, 0.45), 0 0 10px rgba(52, 211, 153, 0.25);
+      }
+      45% {
+        transform: scale(1.09);
+        box-shadow: 0 4px 20px rgba(24, 10, 3, 0.55), 0 0 24px rgba(52, 211, 153, 0.9);
+      }
+      100% {
+        transform: scale(1);
+        box-shadow: 0 4px 12px rgba(24, 10, 3, 0.45), 0 0 10px rgba(52, 211, 153, 0.25);
+      }
+    }
+
+    .balance-box.pulse-gain {
+      animation: balanceHitPulse 0.34s ease-out;
+    }
+
+    .hud-label {
+      font-size: clamp(11px, 2.6vw, 13px);
+      font-weight: 700;
+      color: #fcd34d;
+      line-height: 1.1;
+    }
+
+    .win-amount {
+      font-size: clamp(14px, 3.8vw, 18px);
+      font-weight: 800;
+      color: #fef08a;
+      font-family: 'Inter', 'Hind Siliguri', sans-serif;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .balance-amount {
+      font-size: clamp(14px, 3.8vw, 18px);
+      font-weight: 800;
+      color: #6ee7b7;
+      font-family: 'Inter', 'Hind Siliguri', sans-serif;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .title-pill {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: linear-gradient(180deg, #683215 0%, #3d1b09 100%);
+      border: 1.5px solid #f59e0b;
+      border-radius: 16px;
+      padding: 6px 14px;
+      box-shadow: 0 4px 14px rgba(24, 10, 3, 0.5), inset 0 1px 0 rgba(255, 237, 194, 0.3);
+    }
+
+    .title-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #facc15 0%, #ea580c 100%);
+      color: #2c1205;
+      font-weight: 800;
+      font-size: 13px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .title-text {
+      font-size: clamp(16px, 4.4vw, 21px);
+      font-weight: 800;
+      color: #fffbeb;
+      letter-spacing: 0.3px;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+      white-space: nowrap;
+    }
+
+    /* মাল্টিপ্লায়ার স্ট্রিপ (x1, x2, x3, x5) */
+    .multiplier-bar {
+      position: relative;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+      margin-top: 6px;
+      width: 100%;
+    }
+
+    .mult-pill {
+      background: linear-gradient(180deg, #4b2410 0%, #2e1407 100%);
+      border: 1.5px solid rgba(217, 155, 67, 0.42);
+      border-radius: 12px;
+      padding: 4px 6px;
+      text-align: center;
+      font-family: 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: clamp(13px, 3.4vw, 16px);
+      color: #e7c288;
+      box-shadow: inset 0 1px 0 rgba(255, 226, 175, 0.14);
+      transition: all 0.2s ease;
+    }
+
+    .mult-pill.active {
+      background: linear-gradient(180deg, #facc15 0%, #d97706 100%);
+      border-color: #fef08a;
+      color: #2b1104;
+      transform: translateY(-1px) scale(1.03);
+      box-shadow: 0 0 16px rgba(250, 204, 21, 0.75), 0 3px 8px rgba(0, 0, 0, 0.4);
+    }
+
+    /* মেইন স্লট ক্যানভাস স্টেজ */
+    .canvas-stage {
+      position: relative;
+      z-index: 9;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      margin: 7px 0;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #4a220e 0%, #2c1206 100%);
+      border: 2px solid rgba(245, 158, 11, 0.65);
+      box-shadow: inset 0 3px 14px rgba(0, 0, 0, 0.7), 0 6px 18px rgba(24, 10, 3, 0.45);
+      overflow: hidden;
+    }
+
+    #slotCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* গোল উইন মেডেলিয়ন ও স্টার ওভারলে */
+    .win-orb-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 30;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    .win-orb-overlay.visible {
+      opacity: 1;
+    }
+
+    .win-orb-medal {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      margin-left: -64px;
+      margin-top: -64px;
+      width: 128px;
+      height: 128px;
+      border-radius: 9999px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background:
+        radial-gradient(circle at 32% 25%, #fff7ad 0%, #facc15 45%, #d97706 82%, #7c2d12 100%);
+      border: 3.5px solid #fef9c3;
+      box-shadow:
+        0 0 28px rgba(250, 204, 21, 0.9),
+        0 10px 26px rgba(0, 0, 0, 0.55),
+        inset 0 2px 8px rgba(255, 255, 255, 0.75);
+      transform: translate3d(0px, 0px, 0) scale(0.65);
+      will-change: transform, opacity;
+    }
+
+    .win-orb-tag {
+      font-size: 13px;
+      font-weight: 800;
+      color: #451a03;
+      line-height: 1.05;
+      letter-spacing: 0.4px;
+    }
+
+    .win-orb-amount {
+      margin-top: 2px;
+      font-family: 'Inter', 'Hind Siliguri', sans-serif;
+      font-size: 19px;
+      font-weight: 800;
+      color: #290e02;
+      line-height: 1.15;
+      max-width: 114px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .celebration-star-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 35;
+    }
+
+    /* নিচের কন্ট্রোল বার */
+    .bottom-bar {
+      position: relative;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: auto 1fr auto auto;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      margin-bottom: 2px;
+      background: linear-gradient(180deg, #572a12 0%, #341607 100%);
+      border: 1.5px solid rgba(251, 191, 36, 0.55);
+      border-radius: 18px;
+      padding: 7px 9px;
+      box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 232, 185, 0.22);
+    }
+
+    .bet-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: clamp(58px, 16vw, 72px);
+      height: clamp(58px, 16vw, 72px);
+      background: linear-gradient(180deg, #3c1b0b 0%, #240f05 100%);
+      border: 1.5px solid rgba(245, 158, 11, 0.65);
+      border-radius: 9999px;
+      padding: 4px;
+      text-align: center;
+      cursor: pointer;
+      min-width: 0;
+      transition: transform 0.12s ease, border-color 0.2s ease;
+    }
+
+    .bet-btn:active {
+      transform: scale(0.96);
+    }
+
+    .bet-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #fcd34d;
+      line-height: 1.05;
+    }
+
+    .bet-val {
+      font-size: clamp(12px, 3.2vw, 15px);
+      font-weight: 800;
+      color: #fffbeb;
+      font-family: 'Inter', 'Hind Siliguri', sans-serif;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 92%;
+    }
+
+    .spin-btn {
+      justify-self: center;
+      width: clamp(64px, 17vw, 78px);
+      height: clamp(64px, 17vw, 78px);
+      border-radius: 9999px;
+      border: 2.5px solid #fef08a;
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 55%, #c2410c 100%);
+      color: #290e02;
+      font-family: 'Inter', sans-serif;
+      font-weight: 800;
+      font-size: clamp(14px, 3.8vw, 17px);
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.65);
+      transition: transform 0.12s ease, filter 0.18s ease;
+    }
+
+    .spin-btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+
+    .spin-btn:disabled {
+      filter: grayscale(0.45) brightness(0.82);
+      cursor: not-allowed;
+    }
+
+    .toggle-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 56px;
+      height: clamp(46px, 7vh, 56px);
+      padding: 4px 8px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #47210e 0%, #2b1206 100%);
+      border: 1.5px solid rgba(217, 155, 67, 0.45);
+      color: #fde68a;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .toggle-btn.active {
+      background: linear-gradient(180deg, #10b981 0%, #047857 100%);
+      border-color: #a7f3d0;
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.55);
+    }
+
+    .toggle-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* বেট সিলেক্টর শিট */
+    .bet-sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(18, 8, 3, 0.72);
+      backdrop-filter: blur(3px);
+      z-index: 40;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .bet-sheet-backdrop.open {
+      display: flex;
+    }
+
+    .bet-sheet {
+      width: 100%;
+      max-width: 460px;
+      background: linear-gradient(180deg, #5b2c13 0%, #341607 100%);
+      border: 2px solid #f59e0b;
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+    }
+
+    .bet-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .bet-option {
+      background: linear-gradient(180deg, #431e0c 0%, #281005 100%);
+      border: 1.5px solid rgba(245, 158, 11, 0.42);
+      border-radius: 12px;
+      padding: 9px 6px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: #fef3c7;
+      cursor: pointer;
+    }
+
+    .bet-option.selected {
+      background: linear-gradient(180deg, #facc15 0%, #d97706 100%);
+      border-color: #fef9c3;
+      color: #290e02;
+    }
+
+    /* টোস্ট বার */
+    .toast-banner {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 50;
+      background: rgba(34, 15, 6, 0.94);
+      border: 1.5px solid #fbbf24;
+      color: #fef08a;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+    }
+
+    .toast-banner.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="appRoot" class="sandalwood-app">
+    <div class="corner-tri tl"></div>
+    <div class="corner-tri tr"></div>
+    <div class="corner-tri bl"></div>
+    <div class="corner-tri br"></div>
+
+    <!-- টপ হেডার: বাঁয়ে উইন, মাঝে সুপার এস, ডানে ব্যালেন্স -->
+    <header class="top-header">
+      <div id="winBox" class="hud-box win-box">
+        <div class="hud-label">উইন</div>
+        <div id="winValue" class="win-amount">৳0.00</div>
+      </div>
+
+      <div id="titlePillBtn" class="title-pill">
+        <span class="title-badge">A♠</span>
+        <span class="title-text">সুপার এস</span>
+      </div>
+
+      <div id="balanceBox" class="hud-box balance-box" title="ট্যাপ করলে ব্যালেন্স তথ্য বা রিসেট">
+        <div id="balanceLabel" class="hud-label">ব্যালেন্স</div>
+        <div id="balanceValue" class="balance-amount">৳10,000.00</div>
+      </div>
+    </header>
+
+    <!-- মাল্টিপ্লায়ার স্ট্রিপ -->
+    <section class="multiplier-bar" aria-label="মাল্টিপ্লায়ার">
+      <div class="mult-pill active" data-mult="1">x1</div>
+      <div class="mult-pill" data-mult="2">x2</div>
+      <div class="mult-pill" data-mult="3">x3</div>
+      <div class="mult-pill" data-mult="5">x5</div>
+    </section>
+
+    <!-- ৪ কলাম × ৫ সারি (২০ কার্ড) বোর্ড -->
+    <main id="canvasStage" class="canvas-stage" aria-label="স্লট বোর্ড">
+      <canvas id="slotCanvas"></canvas>
+    </main>
+
+    <!-- গোল উইন বক্স ও ব্যালেন্স স্টার অ্যানিমেশন -->
+    <div id="winOrbOverlay" class="win-orb-overlay" aria-hidden="true">
+      <div id="winOrbMedal" class="win-orb-medal">
+        <span class="win-orb-tag">উইন</span>
+        <span id="winOrbAmount" class="win-orb-amount">৳0.00</span>
+      </div>
+    </div>
+    <canvas id="celebrationStarCanvas" class="celebration-star-canvas" aria-hidden="true"></canvas>
+
+    <!-- নিচের কন্ট্রোল বার -->
+    <footer class="bottom-bar">
+      <button id="betBtn" type="button" class="bet-btn">
+        <div class="bet-label">বেট</div>
+        <div id="betValue" class="bet-val">৳10</div>
+      </button>
+
+      <button id="spinBtn" type="button" class="spin-btn">SPIN</button>
+
+      <button id="turboBtn" type="button" class="toggle-btn">
+        <span>⚡</span>
+        <span>টার্বো</span>
+      </button>
+
+      <button id="autoBtn" type="button" class="toggle-btn">
+        <span>🔁</span>
+        <span>অটো</span>
+      </button>
+    </footer>
+  </div>
+
+  <!-- বেট সিলেক্টর শিট -->
+  <div id="betSheetBackdrop" class="bet-sheet-backdrop" role="dialog" aria-modal="true" aria-label="বেট নির্বাচন">
+    <div class="bet-sheet">
+      <div class="flex items-center justify-between">
+        <span class="text-base font-extrabold text-amber-300">বেট নির্বাচন করুন</span>
+        <button id="closeBetSheetBtn" type="button" class="px-3 py-1 rounded-lg bg-amber-950 text-amber-200 border border-amber-500/50 text-xs font-bold">
+          বন্ধ করুন
+        </button>
+      </div>
+      <div id="betGrid" class="bet-grid"></div>
+    </div>
+  </div>
+
+  <div id="toastBanner" class="toast-banner"></div>
+
+  <!-- Firebase SDKs (Compat) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Firebase কনফিগারেশন (মেইন ইউজার প্যানেল ও অ্যাডমিন বক্স অনুযায়ী)
+      const firebaseConfig = {
+        apiKey: "AIzaSyC0oyxmcovJ2HeCIrH-5ycLyeNV-Eb4AJU",
+        authDomain: "facebook-boost-and-post.firebaseapp.com",
+        projectId: "facebook-boost-and-post",
+        storageBucket: "facebook-boost-and-post.firebasestorage.app",
+        messagingSenderId: "575755901748",
+        appId: "1:575755901748:web:847b8d735579a60d6c6361",
+        measurementId: "G-Q040B1EW8M"
+      };
+
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      const db = firebase.firestore();
+
+      // গ্রিড ও গেমের মূল কনস্ট্যান্টসমূহ
+      const COLS = 4;
+      const ROWS = 5;
+      const MULTIPLIERS = [1, 2, 3, 5];
+      const DEMO_INITIAL_BALANCE = 10000;
+      const DEFAULT_BET = 10;
+      const MAX_SCOT_ON_BOARD = 3;
+      const TEN_BET_CYCLE = 10;
+      const HUNDRED_BET_CYCLE = 100;
+      const MAX_PAYOUT_PER_TAKA_BET = 0.30;
+      const MATCH_TIER_PAISA_PER_TAKA = [0.15, 0.10, 0.05];
+      const MAX_DOUBLE_CAP_FACTOR = 2;
+      const CARD_ORDER = ['8', '9', '10', 'J', 'Q', 'K', 'A', 'GOLD', 'JOKER', 'SCOT'];
+      const ADMIN_RULES_STORAGE_KEY = 'super_ace_bd_admin_rules_v1';
+      const DEMO_BALANCE_STORAGE_KEY = 'super_ace_bd_demo_balance_v1';
+
+      // মেইন ইউজার প্যানেল থেকে আসা ডাটা রিসিভ করা
+      function resolveIncomingMainPanelSession() {
+        const params = new URLSearchParams(window.location.search);
+        const forceDemo = params.get('demo') === '1' || params.get('test') === '1';
+
+        const urlPhone = (
+          params.get('user_phone') ||
+          params.get('phone') ||
+          params.get('userPhone') ||
+          ''
+        ).trim();
+        const urlName = (params.get('user_name') || '').trim();
+        const urlBalanceRaw = params.get('user_balance');
+
+        let storedPhone = '';
+        try {
+          storedPhone = (localStorage.getItem('bdt_user_phone') || '').trim();
+        } catch (_err) {}
+
+        if (!forceDemo && (urlPhone || storedPhone)) {
+          const activePhone = urlPhone || storedPhone;
+          try {
+            localStorage.setItem('bdt_user_phone', activePhone);
+          } catch (_err) {}
+
+          const parsedUrlBal = urlBalanceRaw !== null && urlBalanceRaw !== '' ? Number(urlBalanceRaw) : 0;
+          return {
+            isDemo: false,
+            userPhone: activePhone,
+            userName: urlName || 'Guest',
+            balance: Number.isFinite(parsedUrlBal) && parsedUrlBal >= 0
+              ? Math.round(parsedUrlBal * 100) / 100
+              : 0
+          };
+        }
+
+        let demoBal = DEMO_INITIAL_BALANCE;
+        try {
+          const rawDemo = localStorage.getItem(DEMO_BALANCE_STORAGE_KEY);
+          if (rawDemo !== null && rawDemo !== '') {
+            const parsedDemo = parseFloat(rawDemo);
+            if (Number.isFinite(parsedDemo) && parsedDemo >= 0) {
+              demoBal = Math.round(parsedDemo * 100) / 100;
+            }
+          } else {
+            localStorage.setItem(DEMO_BALANCE_STORAGE_KEY, String(DEMO_INITIAL_BALANCE));
+          }
+        } catch (_err) {}
+
+        return {
+          isDemo: true,
+          userPhone: 'DEMO_TEST',
+          userName: 'ডেমো টেস্টার',
+          balance: demoBal
+        };
+      }
+
+      const sessionContext = resolveIncomingMainPanelSession();
+
+      const DEFAULT_CARD_PAYOUTS_PER_TAKA = {
+        '8': 0.02,
+        '9': 0.02,
+        '10': 0.02,
+        J: 0.05,
+        Q: 0.05,
+        K: 0.09,
+        A: 0.12,
+        GOLD: 0.12,
+        JOKER: 0.80,
+        SCOT: 0
+      };
+
+      const DEFAULT_100_SPIN_QUOTAS = {
+        '8': 8,
+        '9': 8,
+        '10': 8,
+        J: 6,
+        Q: 6,
+        K: 6,
+        A: 6,
+        GOLD: 4,
+        JOKER: 4,
+        SCOT: 8
+      };
+
+      const BET_OPTIONS = [
+        { amount: 0.5, label: '৫০ পয়সা' },
+        { amount: 1, label: '৳1' },
+        { amount: 2, label: '৳2' },
+        { amount: 5, label: '৳5' },
+        { amount: 10, label: '৳10' },
+        { amount: 20, label: '৳20' },
+        { amount: 50, label: '৳50' },
+        { amount: 100, label: '৳100' },
+        { amount: 200, label: '৳200' },
+        { amount: 500, label: '৳500' }
+      ];
+
+      // কাস্টম ফুল-কার্ড ইমেজ ইউআরএলসমূহ
+      const CUSTOM_CARD_URLS = {
+        A: 'https://i.postimg.cc/QMG1RVBG/file-00000000f5a08211ac6f47bd71c2e18f.png',
+        JOKER: 'https://i.postimg.cc/tJSgyv20/file-0000000063508211b20d210e981881d9.png',
+        K: 'https://i.postimg.cc/kMF1w3pX/file-00000000024882118a6941dee283d470.png',
+        Q: 'https://i.postimg.cc/63DF5CCJ/file-00000000a6b0821192ee7090f7c2a4aa.png',
+        GOLD: 'https://i.postimg.cc/1XLLppz0/file-000000000cb08211a4360d5c06791da7.png',
+        J: 'https://i.postimg.cc/g07FzFPs/file-0000000088fc8211ae766078cdb4bbb2.png',
+        '10': 'https://i.postimg.cc/wTzKTQSg/file-000000001ca882118f2f0828410de89d.png',
+        '8': 'https://i.postimg.cc/QxF7Cc13/file-000000007ae08211a6735c25b8692f68.png',
+        '9': 'https://i.postimg.cc/43W4pSRh/file-000000000d14821193de2aa387f0892c.png',
+        SCOT: 'https://i.postimg.cc/Dwg4Y5KF/file-00000000fb50821181a157f4234b7855.png'
+      };
+
+      const DECK_POOL = [
+        'A', 'A',
+        'K', 'K',
+        'Q', 'Q',
+        'J', 'J',
+        '10', '10', '10',
+        '9', '9', '9',
+        '8', '8', '8',
+        'GOLD',
+        'JOKER',
+        'SCOT'
+      ];
+
+      // আলাদা অ্যাডমিন প্যানেল থেকে নিয়ন্ত্রণযোগ্য রুলস
+      const liveRules = loadAdminRules();
+
+      const imageCache = new Map();
+
+      const state = {
+        isDemoMode: sessionContext.isDemo,
+        userPhone: sessionContext.userPhone,
+        userName: sessionContext.userName,
+        balance: sessionContext.balance,
+        bet: loadSavedBet(),
+        win: 0,
+        displayedWin: 0,
+        displayedBalance: sessionContext.balance,
+        pendingBalanceCredit: 0,
+        freeSpinsRemaining: 0,
+        cascadeStep: 0,
+        totalBetsPlaced: 0,
+        tenBetCycleIndex: 0,
+        tenBetWinSlots: buildEvenlySpacedSlots(TEN_BET_CYCLE, liveRules.winsPer10Bets, 0),
+        hundredBetCycleIndex: 0,
+        hundredBetScotSlots: buildEvenlySpacedSlots(HUNDRED_BET_CYCLE, liveRules.scotHitsPer100Bets, 1),
+        currentSpinShouldWin: false,
+        currentSpinShouldHaveScot: false,
+        currentSpinMatchTypes: liveRules.matchTypesPerWin,
+        winBonusTierIndex: 0,
+        lastBonusRate: 0,
+        spinDoubleBoostActive: false,
+        spinWinUsedCount: 0,
+        scotSoundPlayedThisSpin: false,
+        phase: 'idle',
+        turbo: false,
+        auto: false,
+        grid: [],
+        spinElapsed: 0,
+        spinDuration: 0.56,
+        flashTimer: 0,
+        matchedKeys: new Set(),
+        shards: [],
+        autoTimer: null,
+        boardRect: { width: 0, height: 0, dpr: 1 },
+        celebration: {
+          active: false,
+          stage: 'none',
+          timer: 0,
+          amount: 0,
+          countUpAmount: 0,
+          orbStartX: 0,
+          orbStartY: 0,
+          orbCurrX: 0,
+          orbCurrY: 0,
+          orbScale: 1,
+          orbOpacity: 0,
+          winBoxX: 0,
+          winBoxY: 0,
+          balBoxX: 0,
+          balBoxY: 0,
+          stars: [],
+          landedCount: 0,
+          totalStars: 0,
+          creditedSoFar: 0
+        }
+      };
+
+      const winBoxEl = document.getElementById('winBox');
+      const winValueEl = document.getElementById('winValue');
+      const balanceBoxEl = document.getElementById('balanceBox');
+      const balanceLabelEl = document.getElementById('balanceLabel');
+      const balanceValueEl = document.getElementById('balanceValue');
+      const betBtnEl = document.getElementById('betBtn');
+      const betValueEl = document.getElementById('betValue');
+      const spinBtnEl = document.getElementById('spinBtn');
+      const turboBtnEl = document.getElementById('turboBtn');
+      const autoBtnEl = document.getElementById('autoBtn');
+      const betSheetBackdropEl = document.getElementById('betSheetBackdrop');
+      const closeBetSheetBtnEl = document.getElementById('closeBetSheetBtn');
+      const betGridEl = document.getElementById('betGrid');
+      const toastBannerEl = document.getElementById('toastBanner');
+      const canvasStageEl = document.getElementById('canvasStage');
+      const slotCanvasEl = document.getElementById('slotCanvas');
+      const winOrbOverlayEl = document.getElementById('winOrbOverlay');
+      const winOrbMedalEl = document.getElementById('winOrbMedal');
+      const winOrbAmountEl = document.getElementById('winOrbAmount');
+      const celebrationStarCanvasEl = document.getElementById('celebrationStarCanvas');
+      const multPills = Array.from(document.querySelectorAll('.mult-pill'));
+
+      let audioCtx = null;
+      function getAudioContext() {
+        try {
+          if (!audioCtx) {
+            const Ctor = window.AudioContext || window.webkitAudioContext;
+            if (Ctor) {
+              audioCtx = new Ctor();
+            }
+          }
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(function () {});
+          }
+          return audioCtx;
+        } catch (_err) {
+          return null;
+        }
+      }
+
+      function playTone(freq, duration, type, volume) {
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          const now = ctx.currentTime;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type || 'triangle';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(volume || 0.04, now);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + (duration || 0.1));
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + (duration || 0.1) + 0.01);
+        } catch (_err) {}
+      }
+
+      function playScotLandSound() {
+        playTone(460, 0.09, 'square', 0.035);
+        setTimeout(function () {
+          playTone(720, 0.14, 'sine', 0.055);
+        }, 65);
+        setTimeout(function () {
+          playTone(980, 0.16, 'triangle', 0.05);
+        }, 145);
+      }
+
+      function playShatterSound() {
+        playTone(1180, 0.08, 'sawtooth', 0.032);
+        setTimeout(function () {
+          playTone(640, 0.11, 'triangle', 0.04);
+        }, 35);
+      }
+
+      function persistLocalBalance(val) {
+        const rounded = Math.round(Number(val || 0) * 100) / 100;
+        try {
+          if (state.isDemoMode) {
+            localStorage.setItem(DEMO_BALANCE_STORAGE_KEY, String(rounded));
+          }
+        } catch (_err) {}
+      }
+
+      function syncLivePlayerToFirestore(currentBetAmount) {
+        if (state.isDemoMode || !state.userPhone) return;
+        db.collection('tash_active_players').doc(state.userPhone).set({
+          playerId: state.userPhone,
+          userPhone: state.userPhone,
+          userName: state.userName,
+          balance: state.balance,
+          currentBet: Number(currentBetAmount || 0),
+          enteredViaPlayButton: true,
+          enteredAt: Date.now()
+        }, { merge: true }).catch(function () {});
+      }
+
+      function recordBetLogToFirestore(betAmt, winAmt, balanceAfter) {
+        if (state.isDemoMode || !state.userPhone) return;
+        const safeBet = Math.round(Number(betAmt || 0) * 100) / 100;
+        const safeWin = Math.round(Number(winAmt || 0) * 100) / 100;
+        const lossAmt = Math.max(0, Math.round((safeBet - safeWin) * 100) / 100);
+        db.collection('tash_game_logs').add({
+          playerId: state.userPhone,
+          userPhone: state.userPhone,
+          userName: state.userName,
+          betAmount: safeBet,
+          winAmount: safeWin,
+          lossAmount: lossAmt,
+          balanceAfter: Math.round(Number(balanceAfter || 0) * 100) / 100,
+          createdAt: Date.now()
+        }).catch(function () {});
+      }
+
+      // গেমের ব্যালেন্স কমলে বা বাড়লে মেইন অ্যাকাউন্ট (users_chats/{userPhone}) আপডেট করা
+      async function applyBalanceDelta(deltaAmount, meta) {
+        const delta = Math.round(Number(deltaAmount || 0) * 100) / 100;
+        if (!Number.isFinite(delta) || delta === 0) {
+          return state.balance;
+        }
+
+        if (state.isDemoMode) {
+          const nextDemo = Math.round((state.balance + delta) * 100) / 100;
+          if (nextDemo < 0) {
+            throw new Error('INSUFFICIENT_BALANCE');
+          }
+          state.balance = nextDemo;
+          persistLocalBalance(nextDemo);
+          return nextDemo;
+        }
+
+        if (!state.userPhone) {
+          return state.balance;
+        }
+
+        const userDocRef = db.collection('users_chats').doc(state.userPhone);
+        let updatedMainBal = state.balance;
+
+        await db.runTransaction(async function (tx) {
+          const snap = await tx.get(userDocRef);
+          const currentMain = snap.exists ? Number((snap.data() || {}).balance || 0) : state.balance;
+          const nextMain = Math.round((currentMain + delta) * 100) / 100;
+          if (nextMain < 0) {
+            throw new Error('INSUFFICIENT_BALANCE');
+          }
+          updatedMainBal = nextMain;
+          tx.set(userDocRef, { balance: nextMain }, { merge: true });
+        });
+
+        state.balance = updatedMainBal;
+        const betVal = Number((meta && meta.betAmount) || (delta < 0 ? Math.abs(delta) : 0));
+        const winVal = Number((meta && meta.winAmount) || (delta > 0 ? delta : 0));
+        syncLivePlayerToFirestore(betVal);
+
+        if (meta && meta.logTransaction) {
+          recordBetLogToFirestore(betVal, winVal, updatedMainBal);
+        }
+
+        return updatedMainBal;
+      }
+
+      // মেইন ইউজার প্যানেল থেকে আসা ইউজারের লাইভ ব্যালেন্স শোনা
+      function startMainUserBalanceListener() {
+        if (state.isDemoMode || !state.userPhone) return;
+
+        db.collection('users_chats').doc(state.userPhone).onSnapshot(function (doc) {
+          if (!doc.exists) return;
+          const data = doc.data() || {};
+          if (data.name) {
+            state.userName = data.name;
+          }
+          if (data.balance !== undefined) {
+            const liveBal = Math.round(Number(data.balance || 0) * 100) / 100;
+            state.balance = liveBal;
+            if (!state.celebration.active) {
+              state.displayedBalance = liveBal;
+              syncHUD();
+            }
+          }
+        }, function (err) {
+          console.log('লাইভ ব্যালেন্স শুনতে সমস্যা:', err);
+        });
+      }
+
+      function loadSavedBet() {
+        try {
+          const raw = localStorage.getItem('super_ace_bd_bet_v1');
+          const parsed = parseFloat(raw);
+          if (BET_OPTIONS.some(function (b) { return b.amount === parsed; })) {
+            return parsed;
+          }
+        } catch (_err) {}
+        return DEFAULT_BET;
+      }
+
+      function saveBet(val) {
+        try {
+          localStorage.setItem('super_ace_bd_bet_v1', String(val));
+        } catch (_err) {}
+      }
+
+      function createDefaultRules() {
+        return {
+          multipliers: MULTIPLIERS.slice(),
+          maxDoubleFactor: MAX_DOUBLE_CAP_FACTOR,
+          winsPer10Bets: 3,
+          matchTypesPerWin: 2,
+          scotHitsPer100Bets: 8,
+          winsPer100Spins: 30,
+          maxPayoutPerTaka: MAX_PAYOUT_PER_TAKA_BET,
+          maxScotOnBoard: MAX_SCOT_ON_BOARD,
+          scotFreeSpins: 10,
+          cardPayouts: Object.assign({}, DEFAULT_CARD_PAYOUTS_PER_TAKA),
+          quotas100: Object.assign({}, DEFAULT_100_SPIN_QUOTAS)
+        };
+      }
+
+      function sanitizeRules(raw) {
+        const base = createDefaultRules();
+        if (!raw || typeof raw !== 'object') return base;
+
+        if (Array.isArray(raw.multipliers) && raw.multipliers.length > 0) {
+          const parsedMults = raw.multipliers
+            .map(function (n) { return Number(n); })
+            .filter(function (n) { return Number.isFinite(n) && n > 0; });
+          if (parsedMults.length > 0) {
+            while (parsedMults.length < 4) {
+              parsedMults.push(parsedMults[parsedMults.length - 1]);
+            }
+            base.multipliers = parsedMults.slice(0, 4);
+          }
+        }
+
+        const maxDbl = Number(raw.maxDoubleFactor);
+        if (Number.isFinite(maxDbl) && maxDbl >= 1) {
+          base.maxDoubleFactor = Math.min(20, maxDbl);
+        }
+
+        if (raw.winsPer10Bets !== undefined) {
+          const w10 = Number(raw.winsPer10Bets);
+          if (Number.isFinite(w10)) {
+            base.winsPer10Bets = Math.max(0, Math.min(TEN_BET_CYCLE, Math.round(w10)));
+            base.winsPer100Spins = base.winsPer10Bets * 10;
+          }
+        } else if (raw.winsPer100Spins !== undefined) {
+          const w100 = Number(raw.winsPer100Spins);
+          if (Number.isFinite(w100)) {
+            const clamped100 = Math.max(0, Math.min(100, Math.round(w100)));
+            base.winsPer100Spins = clamped100;
+            base.winsPer10Bets = Math.max(0, Math.min(TEN_BET_CYCLE, Math.round(clamped100 / 10)));
+          }
+        }
+
+        const matchTypesRaw = raw.matchTypesPerWin !== undefined ? raw.matchTypesPerWin : raw.winMatchTypes;
+        if (matchTypesRaw !== undefined) {
+          const mt = Number(matchTypesRaw);
+          if (Number.isFinite(mt)) {
+            base.matchTypesPerWin = Math.max(1, Math.min(3, Math.round(mt)));
+          }
+        }
+
+        const scot100Raw = raw.scotHitsPer100Bets !== undefined
+          ? raw.scotHitsPer100Bets
+          : (raw.scotPer100Bets !== undefined ? raw.scotPer100Bets : (raw.quotas100 && raw.quotas100.SCOT));
+        if (scot100Raw !== undefined) {
+          const s100 = Number(scot100Raw);
+          if (Number.isFinite(s100)) {
+            base.scotHitsPer100Bets = Math.max(0, Math.min(HUNDRED_BET_CYCLE, Math.round(s100)));
+          }
+        }
+
+        const maxPay = Number(raw.maxPayoutPerTaka);
+        if (Number.isFinite(maxPay) && maxPay >= 0) {
+          base.maxPayoutPerTaka = Math.round(maxPay * 10000) / 10000;
+        }
+
+        const maxScot = Number(raw.maxScotOnBoard);
+        if (Number.isFinite(maxScot)) {
+          base.maxScotOnBoard = Math.max(0, Math.min(MAX_SCOT_ON_BOARD, Math.round(maxScot)));
+        }
+
+        const freeSp = Number(raw.scotFreeSpins);
+        if (Number.isFinite(freeSp) && freeSp >= 0) {
+          base.scotFreeSpins = Math.min(200, Math.round(freeSp));
+        }
+
+        const incomingCardMap = raw.cardPayouts && typeof raw.cardPayouts === 'object'
+          ? raw.cardPayouts
+          : (raw.cardValues && typeof raw.cardValues === 'object' ? raw.cardValues : null);
+        if (incomingCardMap) {
+          Object.keys(incomingCardMap).forEach(function (k) {
+            const normSym = normalizeCardSymbol(k);
+            const v = Number(incomingCardMap[k]);
+            if (Number.isFinite(v) && v >= 0) {
+              base.cardPayouts[normSym] = Math.round(v * 10000) / 10000;
+            }
+          });
+        }
+
+        if (raw.quotas100 && typeof raw.quotas100 === 'object') {
+          CARD_ORDER.forEach(function (sym) {
+            const q = Number(raw.quotas100[sym]);
+            if (Number.isFinite(q) && q >= 0) {
+              base.quotas100[sym] = Math.min(100, Math.round(q));
+            }
+          });
+        }
+        base.quotas100.SCOT = base.scotHitsPer100Bets;
+
+        return base;
+      }
+
+      function loadAdminRules() {
+        try {
+          const raw = localStorage.getItem(ADMIN_RULES_STORAGE_KEY);
+          if (raw) {
+            return sanitizeRules(JSON.parse(raw));
+          }
+        } catch (_err) {}
+        return createDefaultRules();
+      }
+
+      function saveAdminRulesToStorage(rulesObj) {
+        try {
+          localStorage.setItem(ADMIN_RULES_STORAGE_KEY, JSON.stringify(rulesObj));
+        } catch (_err) {}
+      }
+
+      function syncMultiplierLabels() {
+        const list = Array.isArray(liveRules.multipliers) && liveRules.multipliers.length > 0
+          ? liveRules.multipliers
+          : MULTIPLIERS;
+        multPills.forEach(function (pill, idx) {
+          const mVal = Number(list[idx] !== undefined ? list[idx] : MULTIPLIERS[idx] || 1);
+          pill.setAttribute('data-mult', String(mVal));
+          pill.textContent = 'x' + mVal;
+        });
+      }
+
+      function buildEvenlySpacedSlots(cycleLen, hitCount, offsetSeed) {
+        const len = Math.max(1, Number(cycleLen) || 10);
+        const count = Math.max(0, Math.min(len, Math.round(Number(hitCount) || 0)));
+        const slots = new Set();
+        if (count <= 0) return slots;
+        if (count >= len) {
+          for (let i = 0; i < len; i++) slots.add(i);
+          return slots;
+        }
+        const step = len / count;
+        const startOffset = ((Number(offsetSeed) || 0) * 1.37) % step;
+        for (let k = 0; k < count; k++) {
+          const idx = Math.floor((k * step + startOffset) % len);
+          slots.add(idx);
+        }
+        return slots;
+      }
+
+      function rebuildCycleSchedules() {
+        const tenCycleNum = Math.floor(state.tenBetCycleIndex / TEN_BET_CYCLE);
+        const hundredCycleNum = Math.floor(state.hundredBetCycleIndex / HUNDRED_BET_CYCLE);
+        state.tenBetWinSlots = buildEvenlySpacedSlots(
+          TEN_BET_CYCLE,
+          liveRules.winsPer10Bets,
+          tenCycleNum
+        );
+        state.hundredBetScotSlots = buildEvenlySpacedSlots(
+          HUNDRED_BET_CYCLE,
+          liveRules.scotHitsPer100Bets,
+          hundredCycleNum
+        );
+      }
+
+      function applyExternalAdminConfig(externalData) {
+        const merged = sanitizeRules(Object.assign({}, liveRules, externalData || {}));
+        Object.assign(liveRules, merged);
+        saveAdminRulesToStorage(liveRules);
+        rebuildCycleSchedules();
+        syncMultiplierLabels();
+        syncHUD();
+      }
+
+      window.SuperAceAdminConfig = {
+        getRules: function () {
+          return sanitizeRules(liveRules);
+        },
+        setRules: function (nextData) {
+          applyExternalAdminConfig(nextData);
+          showToast('অ্যাডমিন সেটিংস আপডেট হয়েছে');
+        },
+        setCardValues: function (cardMap) {
+          applyExternalAdminConfig({ cardPayouts: cardMap });
+          showToast('কার্ডের মান আপডেট হয়েছে');
+        },
+        getCycleStats: function () {
+          return {
+            totalBetsPlaced: state.totalBetsPlaced,
+            tenBetSlot: state.tenBetCycleIndex % TEN_BET_CYCLE,
+            winsPer10Bets: liveRules.winsPer10Bets,
+            matchTypesPerWin: liveRules.matchTypesPerWin,
+            hundredBetSlot: state.hundredBetCycleIndex % HUNDRED_BET_CYCLE,
+            scotHitsPer100Bets: liveRules.scotHitsPer100Bets,
+            cardPayouts: Object.assign({}, liveRules.cardPayouts)
+          };
+        }
+      };
+
+      window.BDTGameWallet = {
+        isDemo: function () {
+          return state.isDemoMode;
+        },
+        getPhone: function () {
+          return state.userPhone;
+        },
+        getBalance: function () {
+          return state.balance;
+        },
+        resetDemo: function () {
+          if (!state.isDemoMode) return state.balance;
+          state.balance = DEMO_INITIAL_BALANCE;
+          state.displayedBalance = DEMO_INITIAL_BALANCE;
+          persistLocalBalance(DEMO_INITIAL_BALANCE);
+          syncHUD();
+          showToast('ডেমো ব্যালেন্স ৳10,000.00 রিসেট হয়েছে');
+          return state.balance;
+        }
+      };
+
+      function formatMoney(num) {
+        const safe = Number.isFinite(num) ? Math.max(0, num) : 0;
+        return '৳' + safe.toLocaleString('en-US', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2
+        });
+      }
+
+      function formatWin(num) {
+        return formatMoney(num);
+      }
+
+      function getBetLabel(amount) {
+        const found = BET_OPTIONS.find(function (b) { return b.amount === amount; });
+        return found ? found.label : formatMoney(amount);
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        if (!toastBannerEl) return;
+        toastBannerEl.textContent = msg;
+        toastBannerEl.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastBannerEl.classList.remove('show');
+        }, 1800);
+      }
+
+      function normalizeCardSymbol(rawSym) {
+        const s = String(rawSym || '').trim().toUpperCase();
+        if (s === 'ACE+' || s === 'ACE' || s === 'A+' || s === 'A') return 'A';
+        if (s === 'KING+' || s === 'KING' || s === 'K+' || s === 'K') return 'K';
+        if (s === 'QUEEN+' || s === 'QUEEN' || s === 'Q+' || s === 'Q') return 'Q';
+        if (s === 'JACK+' || s === 'JACK' || s === 'J+' || s === 'J') return 'J';
+        if (s === '10+' || s === '10') return '10';
+        if (s === '9+' || s === '9') return '9';
+        if (s === '8+' || s === '8') return '8';
+        if (s === 'GOLD+' || s === 'GOLD') return 'GOLD';
+        if (s === 'JOKER+' || s === 'JOKER') return 'JOKER';
+        if (s === 'SCOT+' || s === 'SCOT' || s === 'স্কট') return 'SCOT';
+        return 'A';
+      }
+
+      function isScotSymbol(sym) {
+        return normalizeCardSymbol(sym) === 'SCOT';
+      }
+
+      function getMaxScotAllowed() {
+        const configured = Number(liveRules.maxScotOnBoard);
+        if (!Number.isFinite(configured)) return MAX_SCOT_ON_BOARD;
+        return Math.max(0, Math.min(MAX_SCOT_ON_BOARD, Math.round(configured)));
+      }
+
+      function countScotOnGrid(grid) {
+        let count = 0;
+        for (let c = 0; c < COLS; c++) {
+          const colArr = grid[c];
+          if (!Array.isArray(colArr)) continue;
+          for (let r = 0; r < ROWS; r++) {
+            if (colArr[r] && isScotSymbol(colArr[r].symbol)) {
+              count += 1;
+            }
+          }
+        }
+        return count;
+      }
+
+      function pickWeightedCardFromQuotas(excludeSyms, allowScot) {
+        const excluded = Array.isArray(excludeSyms) ? excludeSyms : [];
+        const pool = [];
+        CARD_ORDER.forEach(function (sym) {
+          if (sym === 'SCOT' && !allowScot) return;
+          if (excluded.includes(sym)) return;
+          const q = Number(liveRules.quotas100 && liveRules.quotas100[sym]);
+          const weight = sym === 'SCOT' ? 1 : (Number.isFinite(q) && q > 0 ? q : 1);
+          for (let i = 0; i < weight; i++) {
+            pool.push(sym);
+          }
+        });
+        if (pool.length > 0) {
+          return normalizeCardSymbol(pool[Math.floor(Math.random() * pool.length)]);
+        }
+        const fallback = DECK_POOL.filter(function (s) {
+          const norm = normalizeCardSymbol(s);
+          return (allowScot || norm !== 'SCOT') && !excluded.includes(norm);
+        });
+        const finalPool = fallback.length > 0 ? fallback : ['A', 'K', 'Q', 'J', '10', '9', '8'];
+        return normalizeCardSymbol(finalPool[Math.floor(Math.random() * finalPool.length)]);
+      }
+
+      function pickNonScotSymbol(excludeSyms) {
+        return pickWeightedCardFromQuotas(excludeSyms, false);
+      }
+
+      function prepareSpinCyclePlan() {
+        const slotIn10 = state.tenBetCycleIndex % TEN_BET_CYCLE;
+        if (slotIn10 === 0) {
+          const cycle10Num = Math.floor(state.tenBetCycleIndex / TEN_BET_CYCLE);
+          state.tenBetWinSlots = buildEvenlySpacedSlots(
+            TEN_BET_CYCLE,
+            liveRules.winsPer10Bets,
+            cycle10Num
+          );
+        }
+        state.currentSpinShouldWin = state.tenBetWinSlots.has(slotIn10);
+        state.currentSpinMatchTypes = Math.max(
+          1,
+          Math.min(3, Math.round(Number(liveRules.matchTypesPerWin) || 2))
+        );
+        state.tenBetCycleIndex += 1;
+
+        const slotIn100 = state.hundredBetCycleIndex % HUNDRED_BET_CYCLE;
+        if (slotIn100 === 0) {
+          const cycle100Num = Math.floor(state.hundredBetCycleIndex / HUNDRED_BET_CYCLE);
+          state.hundredBetScotSlots = buildEvenlySpacedSlots(
+            HUNDRED_BET_CYCLE,
+            liveRules.scotHitsPer100Bets,
+            cycle100Num
+          );
+        }
+        state.currentSpinShouldHaveScot = state.hundredBetScotSlots.has(slotIn100);
+        state.hundredBetCycleIndex += 1;
+        state.totalBetsPlaced += 1;
+      }
+
+      function pickCardSymbolForCell(col, row, currentGrid, allowWinBias) {
+        const maxScot = getMaxScotAllowed();
+        const scotCount = countScotOnGrid(currentGrid);
+        const leftSym = col > 0 && currentGrid[col - 1] && currentGrid[col - 1][row]
+          ? normalizeCardSymbol(currentGrid[col - 1][row].symbol)
+          : null;
+        const left2Sym = col > 1 && currentGrid[col - 2] && currentGrid[col - 2][row]
+          ? normalizeCardSymbol(currentGrid[col - 2][row].symbol)
+          : null;
+        const upSym = row > 0 && currentGrid[col] && currentGrid[col][row - 1]
+          ? normalizeCardSymbol(currentGrid[col][row - 1].symbol)
+          : null;
+
+        const canPlaceScot = state.currentSpinShouldHaveScot && scotCount < maxScot;
+        let chosen = pickWeightedCardFromQuotas([], false);
+
+        if (canPlaceScot && scotCount === 0 && col === COLS - 1 && row === ROWS - 1) {
+          chosen = 'SCOT';
+        }
+
+        if (!allowWinBias) {
+          if (leftSym && left2Sym && leftSym === left2Sym && chosen === leftSym) {
+            chosen = pickNonScotSymbol([leftSym, upSym]);
+          }
+          if (upSym && chosen === upSym && Math.random() < 0.75) {
+            chosen = pickNonScotSymbol([leftSym, upSym]);
+          }
+        }
+
+        if (isScotSymbol(chosen) && (!state.currentSpinShouldHaveScot || countScotOnGrid(currentGrid) >= maxScot)) {
+          chosen = pickNonScotSymbol([leftSym, upSym]);
+        }
+
+        return chosen;
+      }
+
+      function applyConfiguredMatchTypesWinGrid(targetGrid, desiredTypeCount) {
+        const maxScot = getMaxScotAllowed();
+        const typeCount = Math.max(1, Math.min(3, Math.round(Number(desiredTypeCount) || 2)));
+        const availableTypes = ['A', 'K', 'Q', 'J', '10', '9', '8', 'GOLD', 'JOKER'].sort(function () {
+          return Math.random() - 0.5;
+        });
+        const chosenTypes = availableTypes.slice(0, Math.max(typeCount, 3));
+
+        const primarySym = chosenTypes[0];
+        const secondarySym = chosenTypes[1] || 'K';
+        const thirdSym = chosenTypes[2] || 'Q';
+
+        if (typeCount === 1) {
+          const rowA = Math.floor(Math.random() * ROWS);
+          for (let c = 0; c < 3; c++) {
+            targetGrid[c][rowA] = createCard(
+              primarySym,
+              targetGrid[c][rowA] ? targetGrid[c][rowA].yOffset : 0
+            );
+          }
+          targetGrid[3][rowA] = createCard(
+            secondarySym,
+            targetGrid[3][rowA] ? targetGrid[3][rowA].yOffset : 0
+          );
+        } else if (typeCount === 2) {
+          const rowA = Math.floor(Math.random() * ROWS);
+          const rowB = (rowA + 1 + Math.floor(Math.random() * (ROWS - 1))) % ROWS;
+          for (let c = 0; c < 3; c++) {
+            targetGrid[c][rowA] = createCard(
+              primarySym,
+              targetGrid[c][rowA] ? targetGrid[c][rowA].yOffset : 0
+            );
+            targetGrid[c][rowB] = createCard(
+              secondarySym,
+              targetGrid[c][rowB] ? targetGrid[c][rowB].yOffset : 0
+            );
+          }
+          targetGrid[3][rowA] = createCard(
+            secondarySym,
+            targetGrid[3][rowA] ? targetGrid[3][rowA].yOffset : 0
+          );
+          targetGrid[3][rowB] = createCard(
+            primarySym,
+            targetGrid[3][rowB] ? targetGrid[3][rowB].yOffset : 0
+          );
+        } else {
+          const rowA = 0;
+          const rowB = 2;
+          const rowC = 4;
+          for (let c = 0; c < 3; c++) {
+            targetGrid[c][rowA] = createCard(
+              primarySym,
+              targetGrid[c][rowA] ? targetGrid[c][rowA].yOffset : 0
+            );
+            targetGrid[c][rowB] = createCard(
+              secondarySym,
+              targetGrid[c][rowB] ? targetGrid[c][rowB].yOffset : 0
+            );
+            targetGrid[c][rowC] = createCard(
+              thirdSym,
+              targetGrid[c][rowC] ? targetGrid[c][rowC].yOffset : 0
+            );
+          }
+          targetGrid[3][rowA] = createCard(secondarySym, targetGrid[3][rowA] ? targetGrid[3][rowA].yOffset : 0);
+          targetGrid[3][rowB] = createCard(thirdSym, targetGrid[3][rowB] ? targetGrid[3][rowB].yOffset : 0);
+          targetGrid[3][rowC] = createCard(primarySym, targetGrid[3][rowC] ? targetGrid[3][rowC].yOffset : 0);
+        }
+
+        if (state.currentSpinShouldHaveScot && maxScot > 0) {
+          let placedScot = countScotOnGrid(targetGrid);
+          for (let c = 0; c < COLS && placedScot < 1; c++) {
+            for (let r = 0; r < ROWS && placedScot < 1; r++) {
+              const isInWinLine = (typeCount >= 1 && r === 0 && c < 3) ||
+                (typeCount >= 2 && r === 2 && c < 3) ||
+                (typeCount >= 3 && r === 4 && c < 3);
+              if (!isInWinLine && targetGrid[c][r]) {
+                targetGrid[c][r].symbol = 'SCOT';
+                placedScot += 1;
+              }
+            }
+          }
+        }
+
+        while (countScotOnGrid(targetGrid) > maxScot) {
+          for (let c = 0; c < COLS && countScotOnGrid(targetGrid) > maxScot; c++) {
+            for (let r = 0; r < ROWS && countScotOnGrid(targetGrid) > maxScot; r++) {
+              if (targetGrid[c][r] && isScotSymbol(targetGrid[c][r].symbol)) {
+                targetGrid[c][r].symbol = pickNonScotSymbol([primarySym, secondarySym, thirdSym]);
+              }
+            }
+          }
+        }
+      }
+
+      function createCard(symbol, yOffset) {
+        const norm = normalizeCardSymbol(symbol);
+        return {
+          id: Math.random().toString(36).slice(2, 10),
+          symbol: norm,
+          yOffset: yOffset || 0
+        };
+      }
+
+      function buildInitialGrid() {
+        const nextGrid = [];
+        for (let c = 0; c < COLS; c++) {
+          nextGrid[c] = [];
+        }
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const sym = pickCardSymbolForCell(c, r, nextGrid, false);
+            nextGrid[c][r] = createCard(sym, 0);
+          }
+        }
+        state.grid = nextGrid;
+      }
+
+      function getOrLoadCardImage(symbol) {
+        const norm = normalizeCardSymbol(symbol);
+        const url = CUSTOM_CARD_URLS[norm];
+        if (!url) return null;
+
+        if (imageCache.has(norm)) {
+          return imageCache.get(norm);
+        }
+
+        const entry = {
+          img: new Image(),
+          loaded: false,
+          failed: false
+        };
+        entry.img.crossOrigin = 'anonymous';
+        entry.img.onload = function () {
+          entry.loaded = true;
+          entry.failed = false;
+          render();
+        };
+        entry.img.onerror = function () {
+          entry.loaded = false;
+          entry.failed = true;
+          render();
+        };
+        entry.img.src = url;
+        imageCache.set(norm, entry);
+        return entry;
+      }
+
+      function preloadAllCustomImages() {
+        Object.keys(CUSTOM_CARD_URLS).forEach(function (sym) {
+          getOrLoadCardImage(sym);
+        });
+      }
+
+      function roundRectPath(ctx, x, y, w, h, r) {
+        const radius = Math.min(r, w * 0.5, h * 0.5);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.lineTo(x + w - radius, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + radius);
+        ctx.lineTo(x + w, y + h - radius);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - radius, y + h);
+        ctx.lineTo(x + radius, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - radius);
+        ctx.lineTo(x, y + radius);
+        ctx.quadraticCurveTo(x, y, x + radius, y);
+        ctx.closePath();
+      }
+
+      function drawCustomCardImage(ctx, img, x, y, w, h) {
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
+        if (!iw || !ih) return false;
+
+        const cardAspect = w / h;
+        const imgAspect = iw / ih;
+        let sx = 0;
+        let sy = 0;
+        let sw = iw;
+        let sh = ih;
+
+        if (imgAspect > cardAspect) {
+          sw = ih * cardAspect;
+          sx = (iw - sw) * 0.5;
+        } else if (imgAspect < cardAspect) {
+          sh = iw / cardAspect;
+          sy = (ih - sh) * 0.5;
+        }
+
+        ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+        return true;
+      }
+
+      function drawFallbackCard(ctx, symbol, x, y, w, h) {
+        const norm = normalizeCardSymbol(symbol);
+        const grad = ctx.createLinearGradient(x, y, x, y + h);
+        grad.addColorStop(0, '#fffdf7');
+        grad.addColorStop(1, '#f3e3be');
+        ctx.fillStyle = grad;
+        ctx.fillRect(x, y, w, h);
+
+        ctx.save();
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+
+        if (norm === 'SCOT') {
+          ctx.fillStyle = '#7c2d12';
+          ctx.font = '800 ' + Math.max(12, Math.round(w * 0.22)) + 'px "Inter", sans-serif';
+          ctx.fillText('SCOT', x + w * 0.5, y + h * 0.38);
+          ctx.fillStyle = '#b45309';
+          ctx.font = '700 ' + Math.max(11, Math.round(w * 0.19)) + 'px "Hind Siliguri", sans-serif';
+          ctx.fillText('স্কট', x + w * 0.5, y + h * 0.65);
+        } else {
+          const isRed = norm === 'A' || norm === 'K' || norm === 'JOKER';
+          ctx.fillStyle = isRed ? '#b91c1c' : '#1e293b';
+          ctx.font = '800 ' + Math.max(15, Math.round(w * 0.32)) + 'px "Inter", sans-serif';
+          ctx.fillText(norm, x + w * 0.5, y + h * 0.44);
+
+          ctx.fillStyle = '#92400e';
+          ctx.font = '700 ' + Math.max(11, Math.round(w * 0.2)) + 'px "Hind Siliguri", sans-serif';
+          const suitGlyph = norm === 'JOKER' ? '★' : norm === 'GOLD' ? '✦' : '♠';
+          ctx.fillText(suitGlyph, x + w * 0.5, y + h * 0.72);
+        }
+
+        ctx.restore();
+      }
+
+      function drawSingleCard(ctx, card, x, y, w, h, isMatched, flashPhase) {
+        const norm = normalizeCardSymbol(card.symbol);
+        const pad = 2;
+        const cx = x + pad;
+        const cy = y + pad;
+        const cw = Math.max(8, w - pad * 2);
+        const ch = Math.max(8, h - pad * 2);
+        const radius = Math.min(12, cw * 0.16, ch * 0.16);
+
+        ctx.save();
+        roundRectPath(ctx, cx, cy, cw, ch, radius);
+        ctx.clip();
+
+        const imgEntry = getOrLoadCardImage(norm);
+        let drewCustom = false;
+        if (imgEntry && imgEntry.loaded && !imgEntry.failed) {
+          drewCustom = drawCustomCardImage(ctx, imgEntry.img, cx, cy, cw, ch);
+        }
+
+        if (!drewCustom) {
+          drawFallbackCard(ctx, norm, cx, cy, cw, ch);
+        }
+
+        if (isMatched) {
+          const pulse = 0.28 + 0.26 * Math.sin(flashPhase * 22);
+          ctx.fillStyle = 'rgba(250, 204, 21, ' + pulse.toFixed(3) + ')';
+          ctx.fillRect(cx, cy, cw, ch);
+        }
+
+        ctx.restore();
+
+        ctx.save();
+        roundRectPath(ctx, cx, cy, cw, ch, radius);
+        ctx.lineWidth = isMatched ? 2.6 : 1.3;
+        ctx.strokeStyle = isMatched ? '#fef08a' : 'rgba(251, 191, 36, 0.55)';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function spawnShatterShardsForMatchedKeys(keysSet) {
+        const { width, height } = state.boardRect;
+        if (!width || !height || !keysSet || keysSet.size === 0) return;
+
+        const outerPad = Math.max(6, Math.min(12, width * 0.025));
+        const gapX = Math.max(5, Math.min(10, width * 0.02));
+        const gapY = Math.max(5, Math.min(9, height * 0.015));
+        const innerW = width - outerPad * 2;
+        const innerH = height - outerPad * 2;
+        const cellW = (innerW - gapX * (COLS - 1)) / COLS;
+        const cellH = (innerH - gapY * (ROWS - 1)) / ROWS;
+
+        const colors = ['#fde047', '#f59e0b', '#fef9c3', '#fb7185', '#34d399'];
+
+        keysSet.forEach(function (key) {
+          const parts = key.split(':');
+          const c = Number(parts[0]);
+          const r = Number(parts[1]);
+          if (Number.isNaN(c) || Number.isNaN(r)) return;
+
+          const card = state.grid[c] && state.grid[c][r];
+          const cx = outerPad + c * (cellW + gapX) + cellW * 0.5;
+          const cy = outerPad + r * (cellH + gapY) + cellH * 0.5;
+          const pieceCount = 7;
+
+          for (let i = 0; i < pieceCount; i++) {
+            const angle = (Math.PI * 2 * i) / pieceCount + (Math.random() - 0.5) * 0.45;
+            const speed = 75 + Math.random() * 145;
+            state.shards.push({
+              x: cx + (Math.random() - 0.5) * cellW * 0.4,
+              y: cy + (Math.random() - 0.5) * cellH * 0.4,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed - 55,
+              size: Math.max(6, Math.min(14, cellW * 0.16)) * (0.75 + Math.random() * 0.6),
+              rot: Math.random() * Math.PI * 2,
+              vRot: (Math.random() - 0.5) * 16,
+              alpha: 1,
+              life: 0,
+              maxLife: 0.34 + Math.random() * 0.16,
+              color: colors[(i + c + r) % colors.length],
+              symbol: card ? normalizeCardSymbol(card.symbol) : 'A'
+            });
+          }
+        });
+      }
+
+      function updateAndDrawShards(ctx, dt) {
+        if (!Array.isArray(state.shards) || state.shards.length === 0) return false;
+
+        let aliveCount = 0;
+        const gravity = 460;
+
+        for (let i = 0; i < state.shards.length; i++) {
+          const sh = state.shards[i];
+          if (sh.alpha <= 0) continue;
+          sh.life += dt;
+          if (sh.life >= sh.maxLife) {
+            sh.alpha = 0;
+            continue;
+          }
+          aliveCount += 1;
+          sh.x += sh.vx * dt;
+          sh.y += sh.vy * dt;
+          sh.vy += gravity * dt;
+          sh.rot += sh.vRot * dt;
+          sh.alpha = Math.max(0, 1 - sh.life / sh.maxLife);
+
+          ctx.save();
+          ctx.globalAlpha = sh.alpha;
+          ctx.translate(sh.x, sh.y);
+          ctx.rotate(sh.rot);
+          ctx.beginPath();
+          ctx.moveTo(0, -sh.size * 0.65);
+          ctx.lineTo(sh.size * 0.58, sh.size * 0.45);
+          ctx.lineTo(-sh.size * 0.52, sh.size * 0.38);
+          ctx.closePath();
+          ctx.fillStyle = sh.color;
+          ctx.fill();
+          ctx.lineWidth = 1.2;
+          ctx.strokeStyle = '#fffbeb';
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        if (aliveCount === 0) {
+          state.shards = [];
+          return false;
+        }
+        return true;
+      }
+
+      function resizeCanvas() {
+        if (!canvasStageEl || !slotCanvasEl) return;
+        const rect = canvasStageEl.getBoundingClientRect();
+        const width = Math.max(220, Math.floor(rect.width || canvasStageEl.clientWidth || 320));
+        const height = Math.max(260, Math.floor(rect.height || canvasStageEl.clientHeight || 420));
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        state.boardRect = { width: width, height: height, dpr: dpr };
+        slotCanvasEl.width = Math.floor(width * dpr);
+        slotCanvasEl.height = Math.floor(height * dpr);
+        render();
+      }
+
+      function resizeStarCanvas() {
+        if (!celebrationStarCanvasEl) return;
+        const w = Math.max(240, window.innerWidth || document.documentElement.clientWidth || 360);
+        const h = Math.max(320, window.innerHeight || document.documentElement.clientHeight || 640);
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        celebrationStarCanvasEl.width = Math.floor(w * dpr);
+        celebrationStarCanvasEl.height = Math.floor(h * dpr);
+      }
+
+      function render(shardDt) {
+        if (!slotCanvasEl) return;
+        const ctx = slotCanvasEl.getContext('2d');
+        if (!ctx) return;
+
+        const { width, height, dpr } = state.boardRect;
+        if (!width || !height) return;
+
+        ctx.save();
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.clearRect(0, 0, slotCanvasEl.width, slotCanvasEl.height);
+        ctx.scale(dpr, dpr);
+
+        const outerPad = Math.max(6, Math.min(12, width * 0.025));
+        const gapX = Math.max(5, Math.min(10, width * 0.02));
+        const gapY = Math.max(5, Math.min(9, height * 0.015));
+
+        const innerW = width - outerPad * 2;
+        const innerH = height - outerPad * 2;
+        const cellW = (innerW - gapX * (COLS - 1)) / COLS;
+        const cellH = (innerH - gapY * (ROWS - 1)) / ROWS;
+
+        for (let c = 0; c < COLS; c++) {
+          const x = outerPad + c * (cellW + gapX);
+          const colArr = state.grid[c];
+
+          ctx.save();
+          roundRectPath(ctx, x, outerPad, cellW, innerH, 12);
+          ctx.fillStyle = 'rgba(20, 8, 2, 0.42)';
+          ctx.fill();
+          ctx.clip();
+
+          if (Array.isArray(colArr)) {
+            for (let r = 0; r < ROWS; r++) {
+              const card = colArr[r];
+              if (!card) continue;
+              const y = outerPad + r * (cellH + gapY) + (card.yOffset || 0);
+              const key = c + ':' + r;
+              const isMatched = state.matchedKeys.has(key);
+              drawSingleCard(ctx, card, x, y, cellW, cellH, isMatched, state.flashTimer);
+            }
+          }
+
+          ctx.restore();
+        }
+
+        if (shardDt && shardDt > 0) {
+          updateAndDrawShards(ctx, shardDt);
+        } else if (state.shards.length > 0) {
+          updateAndDrawShards(ctx, 0.016);
+        }
+
+        ctx.restore();
+      }
+
+      function findMatches() {
+        const keys = new Set();
+        const matchedTypes = new Set();
+        let matchGroups = 0;
+
+        for (let r = 0; r < ROWS; r++) {
+          let runStart = 0;
+          while (runStart < COLS) {
+            const baseCard = state.grid[runStart] && state.grid[runStart][r];
+            if (!baseCard) {
+              runStart += 1;
+              continue;
+            }
+            const baseSym = normalizeCardSymbol(baseCard.symbol);
+            let runEnd = runStart + 1;
+            while (runEnd < COLS) {
+              const nextCard = state.grid[runEnd] && state.grid[runEnd][r];
+              if (!nextCard || normalizeCardSymbol(nextCard.symbol) !== baseSym) {
+                break;
+              }
+              runEnd += 1;
+            }
+            const len = runEnd - runStart;
+            if (len >= 3) {
+              matchGroups += 1;
+              matchedTypes.add(baseSym);
+              for (let c = runStart; c < runEnd; c++) {
+                keys.add(c + ':' + r);
+              }
+            }
+            runStart = runEnd;
+          }
+        }
+
+        for (let c = 0; c < COLS; c++) {
+          let runStart = 0;
+          while (runStart < ROWS) {
+            const baseCard = state.grid[c] && state.grid[c][runStart];
+            if (!baseCard) {
+              runStart += 1;
+              continue;
+            }
+            const baseSym = normalizeCardSymbol(baseCard.symbol);
+            let runEnd = runStart + 1;
+            while (runEnd < ROWS) {
+              const nextCard = state.grid[c] && state.grid[c][runEnd];
+              if (!nextCard || normalizeCardSymbol(nextCard.symbol) !== baseSym) {
+                break;
+              }
+              runEnd += 1;
+            }
+            const len = runEnd - runStart;
+            if (len >= 3) {
+              matchGroups += 1;
+              matchedTypes.add(baseSym);
+              for (let r = runStart; r < runEnd; r++) {
+                keys.add(c + ':' + r);
+              }
+            }
+            runStart = runEnd;
+          }
+        }
+
+        const typeVarietyBonus = matchedTypes.size >= 3 ? 0.35 : (matchedTypes.size === 2 ? 0.2 : 0);
+        const units = matchGroups * 0.45 + Math.max(0, keys.size - 3) * 0.15 + typeVarietyBonus;
+        return {
+          keys: keys,
+          units: units,
+          typeCount: matchedTypes.size,
+          groupCount: matchGroups,
+          matchedSymbols: Array.from(matchedTypes)
+        };
+      }
+
+      function getCurrentMultiplier() {
+        const list = Array.isArray(liveRules.multipliers) && liveRules.multipliers.length > 0
+          ? liveRules.multipliers
+          : MULTIPLIERS;
+        const idx = Math.min(state.cascadeStep, list.length - 1);
+        return Number(list[Math.max(0, idx)]) || 1;
+      }
+
+      function syncMultiplierLabels() {
+        const list = Array.isArray(liveRules.multipliers) && liveRules.multipliers.length > 0
+          ? liveRules.multipliers
+          : MULTIPLIERS;
+        multPills.forEach(function (pill, idx) {
+          const mVal = Number(list[idx] !== undefined ? list[idx] : MULTIPLIERS[idx] || 1);
+          pill.setAttribute('data-mult', String(mVal));
+          pill.textContent = 'x' + mVal;
+        });
+      }
+
+      function syncMultiplierUI() {
+        syncMultiplierLabels();
+        const activeMult = getCurrentMultiplier();
+        multPills.forEach(function (pill) {
+          const val = Number(pill.getAttribute('data-mult'));
+          if (val === activeMult) {
+            pill.classList.add('active');
+          } else {
+            pill.classList.remove('active');
+          }
+        });
+      }
+
+      function syncHUD() {
+        const shownWin = state.celebration.active ? state.displayedWin : state.win;
+        const shownBalance = state.celebration.active ? state.displayedBalance : state.balance;
+        winValueEl.textContent = formatWin(shownWin);
+        balanceValueEl.textContent = formatMoney(shownBalance);
+        if (balanceLabelEl) {
+          balanceLabelEl.textContent = state.isDemoMode ? 'ডেমো ব্যালেন্স' : 'ব্যালেন্স';
+        }
+        betValueEl.textContent = state.freeSpinsRemaining > 0
+          ? 'ফ্রি (' + state.freeSpinsRemaining + ')'
+          : getBetLabel(state.bet);
+        syncMultiplierUI();
+
+        turboBtnEl.classList.toggle('active', state.turbo);
+        autoBtnEl.classList.toggle('active', state.auto);
+
+        const busy = state.phase !== 'idle';
+        spinBtnEl.disabled = busy;
+        betBtnEl.disabled = busy;
+      }
+
+      function triggerBalancePulse() {
+        if (!balanceBoxEl) return;
+        balanceBoxEl.classList.remove('pulse-gain');
+        void balanceBoxEl.offsetWidth;
+        balanceBoxEl.classList.add('pulse-gain');
+      }
+
+      function getBoxCenter(el, fallbackX, fallbackY) {
+        if (!el || typeof el.getBoundingClientRect !== 'function') {
+          return { x: fallbackX, y: fallbackY };
+        }
+        const r = el.getBoundingClientRect();
+        if (!r || (r.width === 0 && r.height === 0)) {
+          return { x: fallbackX, y: fallbackY };
+        }
+        return {
+          x: r.left + r.width * 0.5,
+          y: r.top + r.height * 0.5
+        };
+      }
+
+      function resetCelebrationVisuals() {
+        const cel = state.celebration;
+        cel.active = false;
+        cel.stage = 'none';
+        cel.timer = 0;
+        cel.amount = 0;
+        cel.countUpAmount = 0;
+        cel.orbOpacity = 0;
+        cel.orbScale = 0.65;
+        cel.stars = [];
+        cel.landedCount = 0;
+        cel.totalStars = 0;
+        cel.creditedSoFar = 0;
+        state.pendingBalanceCredit = 0;
+        state.displayedWin = state.win;
+        state.displayedBalance = state.balance;
+
+        if (winOrbOverlayEl) {
+          winOrbOverlayEl.classList.remove('visible');
+        }
+        if (winOrbMedalEl) {
+          winOrbMedalEl.style.transform = 'translate3d(0px, 0px, 0) scale(0.65)';
+          winOrbMedalEl.style.opacity = '0';
+        }
+        if (celebrationStarCanvasEl) {
+          const sctx = celebrationStarCanvasEl.getContext('2d');
+          if (sctx) {
+            sctx.clearRect(0, 0, celebrationStarCanvasEl.width, celebrationStarCanvasEl.height);
+          }
+        }
+      }
+
+      function spawnStarsFromWinToBalance() {
+        const cel = state.celebration;
+        const winCenter = { x: cel.winBoxX, y: cel.winBoxY };
+        const balCenter = { x: cel.balBoxX, y: cel.balBoxY };
+        const starCount = state.turbo ? 12 : 18;
+        const palette = ['#fef08a', '#fbbf24', '#34d399', '#38bdf8', '#ff6b8b'];
+        const stars = [];
+
+        for (let i = 0; i < starCount; i++) {
+          const spreadAngle = -Math.PI * 0.78 + (i / Math.max(1, starCount - 1)) * Math.PI * 0.85 + (Math.random() - 0.5) * 0.25;
+          const burstSpeed = (state.turbo ? 135 : 175) + Math.random() * 130;
+          const vx = Math.cos(spreadAngle) * burstSpeed;
+          const vy = Math.sin(spreadAngle) * burstSpeed - 35;
+          const ctrlOffsetX = (Math.random() - 0.5) * 110;
+          const ctrlOffsetY = -55 - Math.random() * 85;
+
+          stars.push({
+            x: winCenter.x + (Math.random() - 0.5) * 18,
+            y: winCenter.y + (Math.random() - 0.5) * 12,
+            startX: winCenter.x,
+            startY: winCenter.y,
+            ctrlX: (winCenter.x + balCenter.x) * 0.5 + ctrlOffsetX,
+            ctrlY: Math.min(winCenter.y, balCenter.y) + ctrlOffsetY,
+            targetX: balCenter.x + (Math.random() - 0.5) * 16,
+            targetY: balCenter.y + (Math.random() - 0.5) * 10,
+            vx: vx,
+            vy: vy,
+            burstTime: state.turbo ? 0.14 + (i % 4) * 0.025 : 0.22 + (i % 5) * 0.035,
+            flightTime: state.turbo ? 0.34 + (i % 5) * 0.035 : 0.52 + (i % 6) * 0.05,
+            age: 0,
+            phase: 'burst',
+            size: 8 + Math.random() * 6.5,
+            rot: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 12,
+            color: palette[i % palette.length]
+          });
+        }
+
+        cel.stars = stars;
+        cel.totalStars = stars.length;
+        cel.landedCount = 0;
+        cel.creditedSoFar = 0;
+        playTone(880, 0.12, 'sine', 0.05);
+      }
+
+      function beginWinCelebration(stepWinAmount) {
+        if (!stepWinAmount || stepWinAmount <= 0) {
+          finishCelebrationToNextStep();
+          return;
+        }
+
+        const vw = window.innerWidth || document.documentElement.clientWidth || 360;
+        const vh = window.innerHeight || document.documentElement.clientHeight || 640;
+        const stageRect = canvasStageEl ? canvasStageEl.getBoundingClientRect() : null;
+        const centerX = stageRect && stageRect.width > 0 ? stageRect.left + stageRect.width * 0.5 : vw * 0.5;
+        const centerY = stageRect && stageRect.height > 0 ? stageRect.top + stageRect.height * 0.46 : vh * 0.46;
+
+        const winPos = getBoxCenter(winBoxEl, vw * 0.18, 36);
+        const balPos = getBoxCenter(balanceBoxEl, vw * 0.82, 36);
+
+        const cel = state.celebration;
+        cel.active = true;
+        cel.stage = 'orb_show';
+        cel.timer = 0;
+        cel.amount = Math.round(stepWinAmount * 100) / 100;
+        cel.countUpAmount = 0;
+        cel.orbStartX = centerX;
+        cel.orbStartY = centerY;
+        cel.orbCurrX = centerX;
+        cel.orbCurrY = centerY;
+        cel.orbScale = 0.65;
+        cel.orbOpacity = 1;
+        cel.winBoxX = winPos.x;
+        cel.winBoxY = winPos.y;
+        cel.balBoxX = balPos.x;
+        cel.balBoxY = balPos.y;
+        cel.stars = [];
+        cel.landedCount = 0;
+        cel.totalStars = 0;
+        cel.creditedSoFar = 0;
+
+        state.pendingBalanceCredit = cel.amount;
+        state.displayedWin = Math.max(0, Math.round((state.win - cel.amount) * 100) / 100);
+        state.displayedBalance = Math.max(0, Math.round((state.balance - state.pendingBalanceCredit) * 100) / 100);
+
+        if (winOrbAmountEl) {
+          const bonusPct = Math.round((state.lastBonusRate || 0) * 100);
+          winOrbAmountEl.textContent = formatWin(0) + (bonusPct > 0 ? ' (+' + bonusPct + '%)' : '');
+        }
+        if (winOrbMedalEl) {
+          winOrbMedalEl.style.opacity = '1';
+          winOrbMedalEl.style.transform =
+            'translate3d(' + Math.round(centerX - vw * 0.5) + 'px, ' + Math.round(centerY - vh * 0.5) + 'px, 0) scale(0.75)';
+        }
+        if (winOrbOverlayEl) {
+          winOrbOverlayEl.classList.add('visible');
+        }
+
+        state.phase = 'celebrating';
+        resizeStarCanvas();
+        syncHUD();
+      }
+
+      function finishCelebrationToNextStep() {
+        const cel = state.celebration;
+        if (state.pendingBalanceCredit > 0) {
+          state.displayedBalance = state.balance;
+          state.pendingBalanceCredit = 0;
+        }
+        state.displayedWin = state.win;
+        cel.active = false;
+        cel.stage = 'none';
+        cel.stars = [];
+
+        if (winOrbOverlayEl) {
+          winOrbOverlayEl.classList.remove('visible');
+        }
+        if (celebrationStarCanvasEl) {
+          const sctx = celebrationStarCanvasEl.getContext('2d');
+          if (sctx) {
+            sctx.clearRect(0, 0, celebrationStarCanvasEl.width, celebrationStarCanvasEl.height);
+          }
+        }
+
+        syncHUD();
+        applyCascadeDrop();
+      }
+
+      function drawFivePointStar(ctx, cx, cy, outerR, innerR, rot, color, alpha) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        ctx.translate(cx, cy);
+        ctx.rotate(rot);
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const r = i % 2 === 0 ? outerR : innerR;
+          const angle = (i * Math.PI) / 5 - Math.PI / 2;
+          const px = Math.cos(angle) * r;
+          const py = Math.sin(angle) * r;
+          if (i === 0) {
+            ctx.moveTo(px, py);
+          } else {
+            ctx.lineTo(px, py);
+          }
+        }
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 12;
+        ctx.fill();
+        ctx.lineWidth = 1.25;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function renderCelebrationStars() {
+        if (!celebrationStarCanvasEl) return;
+        const sctx = celebrationStarCanvasEl.getContext('2d');
+        if (!sctx) return;
+
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        sctx.save();
+        sctx.setTransform(1, 0, 0, 1, 0, 0);
+        sctx.clearRect(0, 0, celebrationStarCanvasEl.width, celebrationStarCanvasEl.height);
+        sctx.scale(dpr, dpr);
+
+        const cel = state.celebration;
+        if (cel.active && cel.stage === 'star_burst' && Array.isArray(cel.stars)) {
+          for (let i = 0; i < cel.stars.length; i++) {
+            const st = cel.stars[i];
+            if (st.phase === 'done') continue;
+            drawFivePointStar(sctx, st.x, st.y, st.size, st.size * 0.46, st.rot, st.color, 1);
+          }
+        }
+
+        sctx.restore();
+      }
+
+      function updateCelebration(dt) {
+        const cel = state.celebration;
+        if (!cel.active) return false;
+
+        cel.timer += dt;
+        const vw = window.innerWidth || document.documentElement.clientWidth || 360;
+        const vh = window.innerHeight || document.documentElement.clientHeight || 640;
+        const winPos = getBoxCenter(winBoxEl, cel.winBoxX, cel.winBoxY);
+        const balPos = getBoxCenter(balanceBoxEl, cel.balBoxX, cel.balBoxY);
+        cel.winBoxX = winPos.x;
+        cel.winBoxY = winPos.y;
+        cel.balBoxX = balPos.x;
+        cel.balBoxY = balPos.y;
+
+        if (cel.stage === 'orb_show') {
+          const showDuration = state.turbo ? 0.36 : 0.62;
+          const t = Math.min(1, cel.timer / showDuration);
+          const pop = t < 0.7 ? (t / 0.7) * 1.06 : 1.06 - ((t - 0.7) / 0.3) * 0.06;
+          cel.countUpAmount = cel.amount * Math.min(1, t * 1.15);
+          cel.orbCurrX = cel.orbStartX;
+          cel.orbCurrY = cel.orbStartY;
+          cel.orbScale = pop;
+          cel.orbOpacity = 1;
+
+          if (winOrbAmountEl) {
+            const bonusPct = Math.round((cel.bonusRate || 0) * 100);
+            winOrbAmountEl.textContent = formatWin(cel.countUpAmount) + (bonusPct > 0 ? ' (+' + bonusPct + '%)' : '');
+          }
+          if (winOrbMedalEl) {
+            winOrbMedalEl.style.opacity = '1';
+            winOrbMedalEl.style.transform =
+              'translate3d(' +
+              Math.round(cel.orbCurrX - vw * 0.5) +
+              'px, ' +
+              Math.round(cel.orbCurrY - vh * 0.5) +
+              'px, 0) scale(' +
+              cel.orbScale.toFixed(3) +
+              ')';
+          }
+
+          if (t >= 1) {
+            cel.stage = 'orb_fly';
+            cel.timer = 0;
+            cel.countUpAmount = cel.amount;
+            if (winOrbAmountEl) {
+              const bonusPct = Math.round((cel.bonusRate || 0) * 100);
+              winOrbAmountEl.textContent = formatWin(cel.amount) + (bonusPct > 0 ? ' (+' + bonusPct + '%)' : '');
+            }
+          }
+          return true;
+        }
+
+        if (cel.stage === 'orb_fly') {
+          const flyDuration = state.turbo ? 0.28 : 0.46;
+          const t = Math.min(1, cel.timer / flyDuration);
+          const easeInOut = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+
+          cel.orbCurrX = cel.orbStartX + (cel.winBoxX - cel.orbStartX) * easeInOut;
+          cel.orbCurrY = cel.orbStartY + (cel.winBoxY - cel.orbStartY) * easeInOut;
+          cel.orbScale = 1 - easeInOut * 0.68;
+          cel.orbOpacity = 1 - Math.pow(t, 2.2) * 0.35;
+
+          if (winOrbMedalEl) {
+            winOrbMedalEl.style.opacity = cel.orbOpacity.toFixed(3);
+            winOrbMedalEl.style.transform =
+              'translate3d(' +
+              Math.round(cel.orbCurrX - vw * 0.5) +
+              'px, ' +
+              Math.round(cel.orbCurrY - vh * 0.5) +
+              'px, 0) scale(' +
+              cel.orbScale.toFixed(3) +
+              ')';
+          }
+
+          if (t >= 1) {
+            state.displayedWin = state.win;
+            if (winOrbOverlayEl) {
+              winOrbOverlayEl.classList.remove('visible');
+            }
+            if (winOrbMedalEl) {
+              winOrbMedalEl.style.opacity = '0';
+            }
+            syncHUD();
+            cel.stage = 'star_burst';
+            cel.timer = 0;
+            spawnStarsFromWinToBalance();
+          }
+          return true;
+        }
+
+        if (cel.stage === 'star_burst') {
+          let activeStars = 0;
+          for (let i = 0; i < cel.stars.length; i++) {
+            const st = cel.stars[i];
+            if (st.phase === 'done') continue;
+            activeStars += 1;
+            st.age += dt;
+            st.rot += st.vRot * dt;
+
+            if (st.phase === 'burst') {
+              st.x += st.vx * dt;
+              st.y += st.vy * dt;
+              st.vx *= Math.pow(0.18, dt);
+              st.vy = st.vy * Math.pow(0.25, dt) + 85 * dt;
+
+              if (st.age >= st.burstTime) {
+                st.phase = 'fly';
+                st.age = 0;
+                st.startX = st.x;
+                st.startY = st.y;
+                st.ctrlX = (st.startX + balPos.x) * 0.5 + (Math.random() - 0.5) * 65;
+                st.ctrlY = Math.min(st.startY, balPos.y) - 42 - Math.random() * 45;
+                st.targetX = balPos.x + (Math.random() - 0.5) * 14;
+                st.targetY = balPos.y + (Math.random() - 0.5) * 8;
+              }
+            } else if (st.phase === 'fly') {
+              const p = Math.min(1, st.age / Math.max(0.08, st.flightTime));
+              const ease = 1 - Math.pow(1 - p, 2.2);
+              const inv = 1 - ease;
+              st.x = inv * inv * st.startX + 2 * inv * ease * st.ctrlX + ease * ease * st.targetX;
+              st.y = inv * inv * st.startY + 2 * inv * ease * st.ctrlY + ease * ease * st.targetY;
+
+              if (p >= 1) {
+                st.phase = 'done';
+                activeStars -= 1;
+                cel.landedCount += 1;
+
+                const isLast = cel.landedCount >= cel.totalStars;
+                const remainingCredit = Math.max(0, Math.round((state.pendingBalanceCredit - cel.creditedSoFar) * 100) / 100);
+                const slice = isLast
+                  ? remainingCredit
+                  : Math.round((state.pendingBalanceCredit / Math.max(1, cel.totalStars)) * 100) / 100;
+                const grant = Math.min(remainingCredit, slice);
+
+                cel.creditedSoFar = Math.round((cel.creditedSoFar + grant) * 100) / 100;
+                state.displayedBalance = Math.min(
+                  state.balance,
+                  Math.round((state.displayedBalance + grant) * 100) / 100
+                );
+                if (isLast) {
+                  state.displayedBalance = state.balance;
+                }
+
+                triggerBalancePulse();
+                playTone(960 + (cel.landedCount % 6) * 65, 0.055, 'triangle', 0.035);
+                syncHUD();
+              }
+            }
+          }
+
+          renderCelebrationStars();
+
+          if (activeStars === 0 || cel.timer > 2.4) {
+            finishCelebrationToNextStep();
+          }
+          return true;
+        }
+
+        return false;
+      }
+
+      function applyCascadeDrop() {
+        const boardH = state.boardRect.height || 360;
+        const dropDistance = Math.max(85, boardH * 0.28);
+        const nextGrid = [];
+
+        for (let c = 0; c < COLS; c++) {
+          const survivors = [];
+          for (let r = 0; r < ROWS; r++) {
+            const key = c + ':' + r;
+            if (!state.matchedKeys.has(key) && state.grid[c] && state.grid[c][r]) {
+              survivors.push(state.grid[c][r]);
+            }
+          }
+
+          const missingCount = ROWS - survivors.length;
+          const colCards = [];
+
+          for (let i = 0; i < missingCount; i++) {
+            const newCard = createCard('A', -dropDistance * (missingCount - i * 0.35 + 0.4));
+            newCard._isRefill = true;
+            colCards.push(newCard);
+          }
+
+          for (let j = 0; j < survivors.length; j++) {
+            const sCard = survivors[j];
+            sCard._isRefill = false;
+            sCard.yOffset = missingCount > 0 ? -dropDistance * 0.55 : 0;
+            colCards.push(sCard);
+          }
+          nextGrid[c] = colCards;
+        }
+
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            if (nextGrid[c][r]._isRefill) {
+              const sym = pickCardSymbolForCell(c, r, nextGrid, false);
+              nextGrid[c][r].symbol = sym;
+              delete nextGrid[c][r]._isRefill;
+            }
+          }
+        }
+
+        state.grid = nextGrid;
+        state.matchedKeys.clear();
+        state.spinElapsed = 0;
+        state.spinDuration = state.turbo ? 0.25 : 0.44;
+        state.phase = 'cascading';
+        playTone(520, 0.09, 'sine', 0.04);
+        syncHUD();
+      }
+
+      function checkAndAwardThreeScotFreeSpins() {
+        const scotCount = countScotOnGrid(state.grid);
+        if (scotCount >= 3) {
+          const granted = Math.max(0, Number(liveRules.scotFreeSpins) || 0);
+          if (granted > 0) {
+            state.freeSpinsRemaining += granted;
+            playScotLandSound();
+            showToast('৩টি স্কট মিলেছে! ' + granted + 'টি ফ্রি স্পিন পেয়েছেন');
+            syncHUD();
+          }
+        }
+      }
+
+      function calculateMatchedPayout(matchedSyms, groupCount) {
+        const betScale = Math.max(0.01, state.bet / 1);
+        const safeGroupCount = Math.max(1, groupCount || 1);
+        const syms = Array.isArray(matchedSyms) ? matchedSyms : [];
+
+        let cardValueSum = 0;
+        syms.forEach(function (sym) {
+          const customVal = Number(liveRules.cardPayouts && liveRules.cardPayouts[sym]);
+          if (Number.isFinite(customVal) && customVal > 0) {
+            cardValueSum += customVal;
+          }
+        });
+
+        let tierRateSum = 0;
+        for (let g = 0; g < safeGroupCount; g++) {
+          const tierIdx = Math.min(state.spinWinUsedCount + g, MATCH_TIER_PAISA_PER_TAKA.length - 1);
+          tierRateSum += MATCH_TIER_PAISA_PER_TAKA[tierIdx];
+        }
+        state.spinWinUsedCount += safeGroupCount;
+
+        const basePerTaka = cardValueSum > 0 ? cardValueSum : tierRateSum;
+        const mult = getCurrentMultiplier();
+        const maxDoubleCap = Math.max(1, Number(liveRules.maxDoubleFactor) || MAX_DOUBLE_CAP_FACTOR);
+        const maxPayoutPerTaka = Math.max(0, Number(liveRules.maxPayoutPerTaka) || MAX_PAYOUT_PER_TAKA_BET);
+
+        const multFactor = Math.min(maxDoubleCap, mult);
+        const doubleFactor = state.spinDoubleBoostActive ? Math.min(maxDoubleCap, MAX_DOUBLE_CAP_FACTOR) : 1;
+        const effectiveFactor = Math.min(maxDoubleCap, Math.max(multFactor, doubleFactor));
+        const rawPayout = basePerTaka * betScale * effectiveFactor;
+
+        const maxAllowedSpinWin = Math.round(maxPayoutPerTaka * betScale * maxDoubleCap * 100) / 100;
+        const remainingCap = Math.max(0, Math.round((maxAllowedSpinWin - state.win) * 100) / 100);
+        return Math.min(remainingCap, Math.round(rawPayout * 100) / 100);
+      }
+
+      async function evaluateBoardAfterDrop() {
+        const scotCount = countScotOnGrid(state.grid);
+        if (scotCount > 0 && !state.scotSoundPlayedThisSpin) {
+          state.scotSoundPlayedThisSpin = true;
+          playScotLandSound();
+        }
+        checkAndAwardThreeScotFreeSpins();
+
+        const result = findMatches();
+        if (result.keys.size > 0) {
+          state.matchedKeys = result.keys;
+
+          const stepGain = calculateMatchedPayout(result.matchedSymbols, result.groupCount);
+          state.lastBonusRate = 0;
+          state.celebration.bonusRate = 0;
+          state.win = Math.round((state.win + stepGain) * 100) / 100;
+
+          if (stepGain > 0) {
+            try {
+              await applyBalanceDelta(stepGain, {
+                betAmount: state.bet,
+                winAmount: stepGain,
+                logTransaction: true
+              });
+            } catch (_err) {
+              state.balance = Math.round((state.balance + stepGain) * 100) / 100;
+              persistLocalBalance(state.balance);
+            }
+          }
+
+          state.phase = 'resolving';
+          state.flashTimer = state.turbo ? 0.24 : 0.42;
+          spawnShatterShardsForMatchedKeys(state.matchedKeys);
+          playShatterSound();
+          syncHUD();
+        } else {
+          state.phase = 'idle';
+          syncHUD();
+          if (state.auto || state.freeSpinsRemaining > 0) {
+            scheduleNextAutoSpin();
+          }
+        }
+      }
+
+      async function startSpin() {
+        if (state.phase !== 'idle') return;
+
+        const isFreeSpin = state.freeSpinsRemaining > 0;
+        if (!isFreeSpin && state.balance < state.bet) {
+          state.auto = false;
+          showToast(state.isDemoMode
+            ? 'ডেমো ব্যালেন্স শেষ! ট্যাপ করে ৳10,000 রিসেট করুন'
+            : 'মেইন ব্যালেন্স অপর্যাপ্ত!');
+          syncHUD();
+          return;
+        }
+
+        prepareSpinCyclePlan();
+        resetCelebrationVisuals();
+        state.shards = [];
+
+        if (isFreeSpin) {
+          state.freeSpinsRemaining = Math.max(0, state.freeSpinsRemaining - 1);
+        } else {
+          try {
+            await applyBalanceDelta(-state.bet, {
+              betAmount: state.bet,
+              winAmount: 0,
+              logTransaction: false
+            });
+          } catch (_err) {
+            state.auto = false;
+            showToast('ব্যালেন্স অপর্যাপ্ত!');
+            syncHUD();
+            return;
+          }
+        }
+
+        state.win = 0;
+        state.displayedWin = 0;
+        state.displayedBalance = state.balance;
+        state.pendingBalanceCredit = 0;
+        state.cascadeStep = 0;
+        state.spinWinUsedCount = 0;
+        state.scotSoundPlayedThisSpin = false;
+        state.spinDoubleBoostActive = state.currentSpinShouldWin && Math.random() < 0.35;
+        state.winBonusTierIndex = 0;
+        state.lastBonusRate = 0;
+        state.matchedKeys.clear();
+
+        const dropDistance = Math.max(90, (state.boardRect.height || 360) * 0.35);
+        const nextGrid = [];
+        for (let c = 0; c < COLS; c++) {
+          nextGrid[c] = [];
+        }
+
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const sym = pickCardSymbolForCell(c, r, nextGrid, false);
+            const offset = -dropDistance * (1 + r * 0.22 + c * 0.08);
+            nextGrid[c][r] = createCard(sym, offset);
+          }
+        }
+
+        if (state.currentSpinShouldWin) {
+          applyConfiguredMatchTypesWinGrid(nextGrid, state.currentSpinMatchTypes);
+        }
+
+        state.grid = nextGrid;
+        state.spinElapsed = 0;
+        state.spinDuration = state.turbo ? 0.28 : 0.56;
+        state.phase = 'spinning';
+        playTone(360, 0.1, 'triangle', 0.045);
+        syncHUD();
+      }
+
+      function scheduleNextAutoSpin() {
+        clearTimeout(state.autoTimer);
+        if ((!state.auto && state.freeSpinsRemaining <= 0) || state.phase !== 'idle') return;
+        const delay = state.turbo ? 240 : 480;
+        state.autoTimer = setTimeout(function () {
+          if ((state.auto || state.freeSpinsRemaining > 0) && state.phase === 'idle') {
+            startSpin();
+          }
+        }, delay);
+      }
+
+      function resetGame() {
+        clearTimeout(state.autoTimer);
+        resetCelebrationVisuals();
+        state.shards = [];
+        if (state.isDemoMode) {
+          state.balance = DEMO_INITIAL_BALANCE;
+          state.displayedBalance = DEMO_INITIAL_BALANCE;
+          persistLocalBalance(DEMO_INITIAL_BALANCE);
+        }
+        state.bet = DEFAULT_BET;
+        state.win = 0;
+        state.displayedWin = 0;
+        state.pendingBalanceCredit = 0;
+        state.freeSpinsRemaining = 0;
+        state.cascadeStep = 0;
+        state.totalBetsPlaced = 0;
+        state.tenBetCycleIndex = 0;
+        state.hundredBetCycleIndex = 0;
+        rebuildCycleSchedules();
+        state.phase = 'idle';
+        state.auto = false;
+        state.matchedKeys.clear();
+        saveBet(state.bet);
+        buildInitialGrid();
+        syncHUD();
+        render();
+        showToast(state.isDemoMode
+          ? 'ডেমো ব্যালেন্স ৳10,000.00 এ রিসেট হয়েছে'
+          : 'লাইভ ব্যালেন্স: ' + formatMoney(state.balance));
+      }
+
+      function buildBetSheetOptions() {
+        if (!betGridEl) return;
+        betGridEl.innerHTML = '';
+        BET_OPTIONS.forEach(function (opt) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'bet-option' + (opt.amount === state.bet ? ' selected' : '');
+          btn.textContent = opt.label;
+          btn.addEventListener('click', function () {
+            state.bet = opt.amount;
+            saveBet(state.bet);
+            syncHUD();
+            buildBetSheetOptions();
+            closeBetSheet();
+          });
+          betGridEl.appendChild(btn);
+        });
+      }
+
+      function openBetSheet() {
+        if (state.phase !== 'idle') return;
+        buildBetSheetOptions();
+        betSheetBackdropEl.classList.add('open');
+      }
+
+      function closeBetSheet() {
+        betSheetBackdropEl.classList.remove('open');
+      }
+
+      function bindEvents() {
+        spinBtnEl.addEventListener('click', function () {
+          getAudioContext();
+          startSpin();
+        });
+
+        turboBtnEl.addEventListener('click', function () {
+          state.turbo = !state.turbo;
+          syncHUD();
+          showToast(state.turbo ? 'টার্বো মোড চালু' : 'টার্বো মোড বন্ধ');
+        });
+
+        autoBtnEl.addEventListener('click', function () {
+          state.auto = !state.auto;
+          syncHUD();
+          if (state.auto && state.phase === 'idle') {
+            startSpin();
+          } else if (!state.auto) {
+            clearTimeout(state.autoTimer);
+          }
+        });
+
+        betBtnEl.addEventListener('click', openBetSheet);
+        closeBetSheetBtnEl.addEventListener('click', closeBetSheet);
+        betSheetBackdropEl.addEventListener('click', function (ev) {
+          if (ev.target === betSheetBackdropEl) {
+            closeBetSheet();
+          }
+        });
+
+        balanceBoxEl.addEventListener('click', function () {
+          if (state.phase === 'idle' && state.isDemoMode && state.balance < state.bet && state.freeSpinsRemaining <= 0) {
+            resetGame();
+          } else if (state.phase === 'idle') {
+            showToast((state.isDemoMode ? 'ডেমো ব্যালেন্স: ' : 'মেইন ব্যালেন্স: ') + formatMoney(state.balance));
+          }
+        });
+
+        window.addEventListener('resize', function () {
+          resizeCanvas();
+          resizeStarCanvas();
+        });
+
+        if (typeof ResizeObserver !== 'undefined' && canvasStageEl) {
+          const ro = new ResizeObserver(function () {
+            resizeCanvas();
+          });
+          ro.observe(canvasStageEl);
+        }
+      }
+
+      let lastFrameTime = 0;
+      function tick(now) {
+        if (!lastFrameTime) lastFrameTime = now;
+        const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameTime) / 1000));
+        lastFrameTime = now;
+
+        let needsRender = false;
+
+        if (state.phase === 'celebrating') {
+          updateCelebration(dt);
+          requestAnimationFrame(tick);
+          return;
+        }
+
+        if (state.phase === 'spinning' || state.phase === 'cascading') {
+          state.spinElapsed += dt;
+          const progress = Math.min(1, state.spinElapsed / Math.max(0.05, state.spinDuration));
+          const easeOut = 1 - Math.pow(1 - progress, 3);
+
+          for (let c = 0; c < COLS; c++) {
+            const colArr = state.grid[c];
+            if (!Array.isArray(colArr)) continue;
+            for (let r = 0; r < ROWS; r++) {
+              const card = colArr[r];
+              if (!card) continue;
+              if (card.yOffset < 0) {
+                card.yOffset = card.yOffset * (1 - easeOut);
+                if (Math.abs(card.yOffset) < 0.5) {
+                  card.yOffset = 0;
+                }
+              }
+            }
+          }
+
+          needsRender = true;
+
+          if (progress >= 1) {
+            for (let c = 0; c < COLS; c++) {
+              for (let r = 0; r < ROWS; r++) {
+                if (state.grid[c] && state.grid[c][r]) {
+                  state.grid[c][r].yOffset = 0;
+                }
+              }
+            }
+            evaluateBoardAfterDrop();
+          }
+        } else if (state.phase === 'resolving') {
+          state.flashTimer -= dt;
+          needsRender = true;
+          if (state.flashTimer <= 0) {
+            const stepGain = Math.max(0, Math.round((state.win - state.displayedWin) * 100) / 100);
+            const multList = Array.isArray(liveRules.multipliers) && liveRules.multipliers.length > 0
+              ? liveRules.multipliers
+              : MULTIPLIERS;
+            state.cascadeStep = Math.min(state.cascadeStep + 1, multList.length - 1);
+            if (stepGain > 0) {
+              beginWinCelebration(stepGain);
+            } else {
+              state.matchedKeys.clear();
+              applyCascadeDrop();
+            }
+          }
+        } else if (state.shards.length > 0) {
+          needsRender = true;
+        }
+
+        if (needsRender) {
+          render(dt);
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      function init() {
+        rebuildCycleSchedules();
+        buildInitialGrid();
+        buildBetSheetOptions();
+        bindEvents();
+        preloadAllCustomImages();
+        syncHUD();
+        startMainUserBalanceListener();
+        resizeCanvas();
+        resizeStarCanvas();
+        render(0);
+        lastFrameTime = performance.now();
+        requestAnimationFrame(tick);
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
